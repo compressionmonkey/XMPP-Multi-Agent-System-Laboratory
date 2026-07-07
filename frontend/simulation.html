@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sandbox - Pixel Simulation</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --panel-color: #2d2d2d;
+            --text-color: #e0e0e0;
+            --accent-color: #ffcc00;
+            --border-color: #444;
+            --font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-family);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            image-rendering: pixelated;
+        }
+
+        header {
+            width: 100%;
+            padding: 10px;
+            text-align: center;
+            background: var(--panel-color);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        #game-container {
+            display: flex;
+            flex: 1;
+            width: 100%;
+            max-width: 1200px;
+            overflow: hidden;
+        }
+
+        #canvas-wrapper {
+            position: relative;
+            flex: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 100%;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        #sidebar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--panel-color);
+            border-left: 2px solid var(--border-color);
+            padding: 10px;
+            min-width: 300px;
+            font-size: 14px;
+        }
+
+        .panel-section {
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .panel-title {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 2px;
+        }
+
+        #event-log {
+            flex: 1;
+            overflow-y: auto;
+            font-size: 12px;
+            max-height: 300px;
+        }
+
+        .log-entry {
+            margin-bottom: 4px;
+            border-left: 2px solid var(--accent-color);
+            padding-left: 5px;
+        }
+
+        #controls {
+            width: 100%;
+            background: var(--panel-color);
+            border-top: 2px solid var(--border-color);
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        button {
+            background: #444;
+            color: white;
+            border: 2px solid #666;
+            padding: 5px 15px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: #555;
+            border-color: var(--accent-color);
+        }
+
+        input[type="range"] {
+            width: 100px;
+        }
+
+        label {
+            font-size: 12px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2px;
+        }
+
+        .stat-val {
+            font-weight: bold;
+        }
+
+        /* Pixel art look for the UI */
+        .retro-border {
+            border: 4px solid #444;
+            box-shadow: 
+                -4px 0 0 0 #222,
+                4px 0 0 0 #222,
+                0 -4px 0 0 #222,
+                0 4px 0 0 #222;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 style="margin:0; font-size: 24px;">AI SANDBOX v1.0 (XMPP-Backed)</h1>
+</header>
+
+<div id="game-container">
+    <div id="canvas-wrapper">
+        <canvas id="gameCanvas" width="640" height="480"></canvas>
+    </div>
+    <div id="sidebar">
+        <div class="panel-section" id="world-info">
+            <div class="panel-title">WORLD STATUS</div>
+            <div id="world-details">Daytime</div>
+        </div>
+        <div class="panel-section" id="info-panel">
+            <div class="panel-title">AGENT INFO</div>
+            <div id="agent-details">Click an agent to view stats.</div>
+        </div>
+        <div class="panel-section" style="flex:1; display:flex; flex-direction:column;">
+            <div class="panel-title">EVENT LOG</div>
+            <div id="event-log"></div>
+        </div>
+    </div>
+</div>
+
+<div id="controls">
+    <div class="control-group">
+        <button id="btn-play">PAUSE</button>
+        <button id="btn-reset">RESET</button>
+        <button id="btn-story">STORY</button>
+    </div>
+    <div class="control-group">
+        <label>Agent Count: <span id="val-count">8</span></label>
+        <input type="range" id="slider-count" min="2" max="20" value="8">
+    </div>
+    <div class="control-group">
+        <label>Aggression: <span id="val-aggression">50</span>%</label>
+        <input type="range" id="slider-aggression" min="0" max="100" value="50">
+    </div>
+    <div class="control-group">
+        <label>Talk Frequency: <span id="val-talk">50</span>%</label>
+        <input type="range" id="slider-talk" min="0" max="100" value="50">
+    </div>
+</div>
+
+<script type="module">
+    import { BaseAgent } from './js/agent-model.js';
+    import { EventLog } from './js/event-log.js';
+    import { UIState } from './js/ui-state.js';
+    import { xmppClient } from './js/xmpp-client.js';
+    import { MessageTypes } from './js/message-types.js';
+
+    // --- GAME ENGINE ---
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const logger = new EventLog('event-log');
+    const ui = new UIState();
+    
+    // Sliders
+    const sliderCount = document.getElementById('slider-count');
+    const sliderAggression = document.getElementById('slider-aggression');
+    const sliderTalk = document.getElementById('slider-talk');
+    
+    const valCount = document.getElementById('val-count');
+    const valAggression = document.getElementById('val-aggression');
+    const valTalk = document.getElementById('val-talk');
+
+    // State
+    let isPaused = false;
+    let agents = [];
+    let frameCount = 0;
+    let dayCycle = 0; // 0 to 1
+
+    // Constants
+    const WORLD_WIDTH = canvas.width;
+    const WORLD_HEIGHT = canvas.height;
+    const AGENT_SIZE = 12;
+
+    const NAMES = ["Claude", "OpenAI", "Gemini", "Llama", "Mistral", "Cohere", "Grok", "Agent X", "Agent Y", "DeepSeek"];
+    const TRAITS = ["Aggressive", "Diplomatic", "Curious", "Cautious"];
+
+    class SimAgent extends BaseAgent {
+        constructor(id, x, y, name, trait) {
+            super(id, name, trait);
+            this.x = x;
+            this.y = y;
+            this.color = this.getColorByTrait(trait);
+            
+            this.targetX = x;
+            this.targetY = y;
+            this.speed = 1 + Math.random();
+            this.actionTimer = 0;
+            this.interactionCooldown = 0;
+            this.bubbleText = "";
+            this.bubbleTimer = 0;
+
+            // Connect to mock XMPP
+            xmppClient.connect(this.jid);
+        }
+
+        getColorByTrait(trait) {
+            switch(trait) {
+                case "Aggressive": return "#ff4444";
+                case "Diplomatic": return "#44ff44";
+                case "Curious": return "#4444ff";
+                case "Cautious": return "#ffff44";
+                default: return "#ffffff";
+            }
+        }
+
+        update() {
+            if (this.interactionCooldown > 0) this.interactionCooldown--;
+            if (this.bubbleTimer > 0) this.bubbleTimer--;
+
+            // Logic for behavior states
+            if (this.health < 30 || this.energy < 20) {
+                this.mood = "Exhausted";
+                this.speed = 0.5;
+            } else {
+                this.speed = (this.mood === "Excited") ? 2.5 : (this.mood === "Scared") ? 3 : 1.2;
+            }
+
+            // Simple movement
+            if (this.actionTimer <= 0) {
+                // If exhausted, rest. Otherwise wander.
+                if (this.mood === "Exhausted") {
+                    this.targetX = this.x;
+                    this.targetY = this.y;
+                    this.actionTimer = 100;
+                    this.lastAction = "Resting";
+                } else {
+                    this.targetX = Math.max(20, Math.min(WORLD_WIDTH - 20, this.x + (Math.random() - 0.5) * 200));
+                    this.targetY = Math.max(20, Math.min(WORLD_HEIGHT - 20, this.y + (Math.random() - 0.5) * 200));
+                    this.actionTimer = 60 + Math.random() * 120;
+                }
+            } else {
+                this.actionTimer--;
+            }
+
+            const dx = this.targetX - this.x;
+            const dy = this.targetY - this.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist > 2) {
+                this.x += (dx / dist) * this.speed;
+                this.y += (dy / dist) * this.speed;
+            }
+
+            // Passive recovery
+            if (this.mood === "Exhausted") {
+                this.energy += 0.2;
+                this.health += 0.05;
+                if (this.energy >= 80) this.mood = "Neutral";
+            } else {
+                if (this.energy < 100) this.energy += 0.05;
+                if (this.health < 100) this.health += 0.01;
+            }
+            
+            this.energy = Math.max(0, Math.min(100, this.energy));
+            this.health = Math.max(0, Math.min(100, this.health));
+        }
+
+        draw(ctx, isSelected) {
+            const bounce = (this.mood === "Exhausted") ? 0 : Math.sin(frameCount * 0.1 + this.id) * 2;
+            
+            // Shadow
+            ctx.fillStyle = "rgba(0,0,0,0.3)";
+            ctx.beginPath();
+            ctx.ellipse(this.x, this.y + AGENT_SIZE/2, 6, 3, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Body
+            ctx.fillStyle = this.color;
+            ctx.fillRect(this.x - AGENT_SIZE/2, this.y - AGENT_SIZE/2 + bounce, AGENT_SIZE, AGENT_SIZE);
+            
+            // Eyes
+            ctx.fillStyle = (this.mood === "Exhausted") ? "#444" : "black";
+            ctx.fillRect(this.x - 3, this.y - 2 + bounce, 2, 2);
+            ctx.fillRect(this.x + 1, this.y - 2 + bounce, 2, 2);
+
+            if (isSelected) {
+                ctx.strokeStyle = "white";
+                ctx.lineWidth = 2;
+                ctx.strokeRect(this.x - AGENT_SIZE/2 - 2, this.y - AGENT_SIZE/2 - 2 + bounce, AGENT_SIZE + 4, AGENT_SIZE + 4);
+            }
+            
+            // Name label
+            ctx.fillStyle = "white";
+            ctx.font = "10px monospace";
+            ctx.textAlign = "center";
+            ctx.fillText(this.name, this.x, this.y - AGENT_SIZE - 2 + bounce);
+
+            // Speech Bubble
+            if (this.bubbleTimer > 0) {
+                ctx.fillStyle = "white";
+                ctx.strokeStyle = "black";
+                ctx.lineWidth = 1;
+                const bw = ctx.measureText(this.bubbleText).width + 10;
+                ctx.fillRect(this.x - bw/2, this.y - 35, bw, 15);
+                ctx.strokeRect(this.x - bw/2, this.y - 35, bw, 15);
+                ctx.fillStyle = "black";
+                ctx.fillText(this.bubbleText, this.x, this.y - 24);
+            }
+        }
+
+        say(text) {
+            this.bubbleText = text;
+            this.bubbleTimer = 90;
+        }
+
+        updateRel(otherName, amount) {
+            if (!this.relationships[otherName]) this.relationships[otherName] = 0;
+            this.relationships[otherName] = Math.max(-100, Math.min(100, this.relationships[otherName] + amount));
+        }
+    }
+
+    const objects = [];
+    function init() {
+        agents = [];
+        objects.length = 0;
+        const count = parseInt(sliderCount.value);
+        for (let i = 0; i < count; i++) {
+            const name = NAMES[i % NAMES.length] + (i >= NAMES.length ? " " + Math.floor(i/NAMES.length) : "");
+            const trait = TRAITS[Math.floor(Math.random() * TRAITS.length)];
+            agents.push(new SimAgent(i, Math.random() * WORLD_WIDTH, Math.random() * WORLD_HEIGHT, name, trait));
+        }
+
+        // Add some random trees/rocks
+        for (let i = 0; i < 15; i++) {
+            objects.push({
+                x: Math.random() * WORLD_WIDTH,
+                y: Math.random() * WORLD_HEIGHT,
+                type: Math.random() > 0.5 ? 'tree' : 'rock'
+            });
+        }
+
+        logger.log("Simulation started with " + count + " agents.");
+        updateUI();
+    }
+
+    const worldDetailsEl = document.getElementById('world-details');
+    function updateUI() {
+        ui.updateDetails();
+
+        const timeStr = dayCycle < 0.3 ? "Early Morning" : dayCycle < 0.7 ? "High Sun" : dayCycle < 0.9 ? "Evening" : "Midnight";
+        worldDetailsEl.textContent = `Time: ${timeStr} | Cycle: ${Math.floor(dayCycle * 100)}%`;
+
+        valCount.textContent = sliderCount.value;
+        valAggression.textContent = sliderAggression.value;
+        valTalk.textContent = sliderTalk.value;
+    }
+
+    function handleInteractions() {
+        const aggressionBase = parseInt(sliderAggression.value) / 100;
+        const talkBase = parseInt(sliderTalk.value) / 100;
+
+        for (let i = 0; i < agents.length; i++) {
+            for (let j = i + 1; j < agents.length; j++) {
+                const a = agents[i];
+                const b = agents[j];
+
+                const dx = a.x - b.x;
+                const dy = a.y - b.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < 30 && a.interactionCooldown <= 0 && b.interactionCooldown <= 0) {
+                    performInteraction(a, b, aggressionBase, talkBase);
+                    a.interactionCooldown = 120; // 2 seconds at 60fps
+                    b.interactionCooldown = 120;
+                }
+            }
+        }
+    }
+
+    function performInteraction(a, b, aggressionBase, talkBase) {
+        // Logic for interaction influenced by relationships
+        const rel = a.relationships[b.name] || 0;
+        const roll = Math.random();
+        
+        // Influence roll by traits and existing relationships
+        let aggChance = aggressionBase + (rel < -20 ? 0.2 : 0) - (rel > 20 ? 0.2 : 0);
+        if (a.trait === "Aggressive") aggChance += 0.2;
+        if (b.trait === "Aggressive") aggChance += 0.1;
+        if (a.trait === "Diplomatic") aggChance -= 0.2;
+
+        let talkChance = talkBase + (rel > 10 ? 0.3 : 0);
+        if (a.trait === "Curious") talkChance += 0.2;
+        if (a.trait === "Diplomatic") talkChance += 0.2;
+
+        if (roll < aggChance) {
+            // Fight
+            const damage = 10 + Math.random() * 15;
+            b.health -= damage;
+            a.energy -= 10;
+            a.mood = "Angry";
+            b.mood = "Scared";
+            a.updateRel(b.name, -15);
+            b.updateRel(a.name, -20);
+            
+            a.lastAction = `Attacked ${b.name}`;
+            b.lastAction = `Attacked by ${a.name}`;
+            a.say("HIYAA!");
+            b.say("OUCH!");
+            
+            const msgText = `${a.name} attacked ${b.name}! (Rel: ${Math.floor(a.relationships[b.name])})`;
+            logger.log(msgText, 'warning');
+            a.addHistory(msgText);
+
+            // Send XMPP Action message
+            xmppClient.sendMessage(b.jid, MessageTypes.ACTION, { action: 'attack', damage });
+            
+            // Run away
+            b.targetX = b.x + (b.x - a.x) * 2;
+            b.targetY = b.y + (b.y - a.y) * 2;
+            b.actionTimer = 60;
+            b.speed = 3;
+        } else if (roll < aggChance + talkChance) {
+            // Talk
+            a.mood = "Happy";
+            b.mood = "Happy";
+            a.updateRel(b.name, 5);
+            b.updateRel(a.name, 5);
+            
+            a.lastAction = `Talked to ${b.name}`;
+            b.lastAction = `Talked to ${a.name}`;
+            a.say("Hello!");
+            b.say("Hey there!");
+            
+            const msgText = `${a.name} and ${b.name} are talking.`;
+            logger.log(msgText, 'info');
+            a.addHistory(msgText);
+
+            // Send XMPP Chat message
+            xmppClient.sendMessage(b.jid, MessageTypes.CHAT, { text: 'Hello!' });
+        } else {
+            // Observe / Ignore
+            a.lastAction = `Observed ${b.name}`;
+            a.say("Hmm...");
+            logger.log(`${a.name} observed ${b.name} curiously.`);
+        }
+        updateUI();
+    }
+
+    function showStory() {
+        let summary = "--- SIMULATION STORY SUMMARY ---\n\n";
+        agents.forEach(a => {
+            summary += `Agent: ${a.name} (${a.trait})\n`;
+            summary += `JID: ${a.jid}\n`;
+            summary += `Final Mood: ${a.mood}\n`;
+            summary += `Relationships:\n`;
+            for (let name in a.relationships) {
+                summary += `  - ${name}: ${Math.floor(a.relationships[name])}\n`;
+            }
+            summary += `Key Moments:\n`;
+            a.history.slice(-5).forEach(h => summary += `  - ${h.event || h}\n`);
+            summary += "\n";
+        });
+        alert(summary);
+    }
+
+    function gameLoop() {
+        if (!isPaused) {
+            frameCount++;
+            dayCycle = (Math.sin(frameCount * 0.002) + 1) / 2; // Slightly faster day cycle
+
+            ctx.clearRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+            
+            // Draw background (Grass-ish)
+            const bgG = 100 + (dayCycle * -70);
+            ctx.fillStyle = `rgb(40, ${bgG}, 40)`;
+            ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+            
+            // Draw Objects (Trees/Rocks)
+            objects.forEach(obj => {
+                if (obj.type === 'tree') {
+                    ctx.fillStyle = "#3d2b1f"; // Trunk
+                    ctx.fillRect(obj.x - 2, obj.y - 4, 4, 8);
+                    ctx.fillStyle = `rgb(20, ${80 + dayCycle*-40}, 20)`; // Leaves
+                    ctx.fillRect(obj.x - 6, obj.y - 10, 12, 10);
+                } else {
+                    ctx.fillStyle = "#777"; // Rock
+                    ctx.beginPath();
+                    ctx.arc(obj.x, obj.y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            handleInteractions();
+
+            agents.forEach(a => {
+                a.update();
+                a.draw(ctx, a === ui.selectedAgent);
+            });
+
+            // Day/Night overlay
+            ctx.fillStyle = `rgba(0, 0, 50, ${dayCycle * 0.5})`;
+            ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+        }
+        requestAnimationFrame(gameLoop);
+    }
+
+    // Input Handling
+    canvas.addEventListener('mousedown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mouseX = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const mouseY = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+        let found = false;
+        for (const a of agents) {
+            const dx = a.x - mouseX;
+            const dy = a.y - mouseY;
+            if (Math.sqrt(dx * dx + dy * dy) < AGENT_SIZE) {
+                ui.selectAgent(a);
+                found = true;
+                break;
+            }
+        }
+        if (!found) ui.selectAgent(null);
+        updateUI();
+    });
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+        isPaused = !isPaused;
+        document.getElementById('btn-play').textContent = isPaused ? "RESUME" : "PAUSE";
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', init);
+    document.getElementById('btn-story').addEventListener('click', showStory);
+    
+    sliderCount.addEventListener('input', updateUI);
+    sliderAggression.addEventListener('input', updateUI);
+    sliderTalk.addEventListener('input', updateUI);
+
+    // Listen for incoming mock XMPP messages
+    window.addEventListener('xmpp-message-received', (e) => {
+        const msg = e.detail;
+        agents.forEach(a => {
+            if (a.jid === msg.to || msg.to === 'all') {
+                a.receiveMessage(msg);
+                if (msg.type === MessageTypes.CHAT) {
+                    a.say(`Recv: ${msg.payload.text}`);
+                }
+            }
+        });
+    });
+
+    // Listen for UI actions (e.g. from the mock button)
+    window.addEventListener('ui-agent-action', (e) => {
+        const { agentId, action } = e.detail;
+        const agent = agents.find(a => a.id === agentId);
+        if (agent && action === 'talk') {
+            const target = agents.find(a => a !== agent);
+            if (target) {
+                agent.say("Sent Ping!");
+                xmppClient.sendMessage(target.jid, MessageTypes.CHAT, { text: 'Ping from UI!' });
+                logger.log(`UI: ${agent.name} sent mock XMPP ping to ${target.name}`);
+            }
+        }
+    });
+
+    // Start
+    init();
+    gameLoop();
+    setInterval(updateUI, 500); // Periodic UI refresh for cycle and stats
+
+</script>
+</body>
+</html>

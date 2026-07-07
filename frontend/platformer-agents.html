@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SideScroll Society - AI Agent Simulation (XMPP-Backed)</title>
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --panel-color: #16213e;
+            --text-color: #e94560;
+            --secondary-text: #0f3460;
+            --accent-color: #4ecca3;
+            --font-main: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: white;
+            font-family: var(--font-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        #top-bar {
+            background-color: var(--panel-color);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--secondary-text);
+        }
+
+        #main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        #game-view {
+            flex: 1;
+            position: relative;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        canvas {
+            image-rendering: pixelated;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        #side-panel {
+            width: 300px;
+            background-color: var(--panel-color);
+            border-left: 4px solid var(--secondary-text);
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .panel-section {
+            margin-bottom: 20px;
+            border: 2px solid var(--secondary-text);
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+        }
+
+        h2, h3 {
+            margin-top: 0;
+            color: var(--text-color);
+            text-transform: uppercase;
+            font-size: 1.2rem;
+            border-bottom: 2px solid var(--text-color);
+            padding-bottom: 5px;
+        }
+
+        #event-log {
+            height: 150px;
+            background: #000;
+            padding: 10px;
+            font-size: 0.85rem;
+            overflow-y: auto;
+            border: 2px solid var(--secondary-text);
+            color: #aaa;
+        }
+
+        .log-entry { margin-bottom: 4px; border-left: 2px solid var(--accent-color); padding-left: 5px; }
+        .log-talk { border-color: #4ecca3; }
+        .log-fight { border-color: #e94560; }
+        .log-run { border-color: #f7d794; }
+
+        .stat-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+        .stat-val { color: var(--accent-color); }
+
+        .btn {
+            background-color: var(--text-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-family: var(--font-main);
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-right: 5px;
+        }
+        .btn:hover { opacity: 0.8; }
+        .btn:active { transform: translateY(2px); }
+
+        .controls-group { margin-bottom: 10px; }
+        .controls-group label { display: block; font-size: 0.8rem; margin-bottom: 3px; color: #888; }
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        #agent-details { font-size: 0.9rem; }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 5px;
+            font-size: 0.7rem;
+            border-radius: 3px;
+            margin-right: 5px;
+            background: var(--secondary-text);
+        }
+
+        /* Tooltip style for canvas-level info */
+        #agent-overlay {
+            position: absolute;
+            pointer-events: none;
+            background: rgba(0,0,0,0.8);
+            border: 1px solid var(--accent-color);
+            padding: 5px;
+            font-size: 0.7rem;
+            display: none;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+<div id="top-bar">
+    <div style="font-weight: bold; font-size: 1.4rem;">AGENT TERRAIN (XMPP)</div>
+    <div>
+        <button class="btn" id="play-pause">Pause</button>
+        <button class="btn" id="reset-sim">Reset</button>
+        <button class="btn" id="story-btn">Story</button>
+    </div>
+</div>
+
+<div id="main-container">
+    <div id="game-view">
+        <canvas id="gameCanvas"></canvas>
+        <div id="agent-overlay"></div>
+    </div>
+
+    <div id="side-panel">
+        <div class="panel-section">
+            <h3>Simulation Controls</h3>
+            <div class="controls-group">
+                <label>Agent Count: <span id="count-val">6</span></label>
+                <input type="range" id="agent-count" min="2" max="15" value="6">
+            </div>
+            <div class="controls-group">
+                <label>Aggression: <span id="agg-val">50</span>%</label>
+                <input type="range" id="aggression" min="0" max="100" value="50">
+            </div>
+            <div class="controls-group">
+                <label>Talk Frequency: <span id="talk-val">50</span>%</label>
+                <input type="range" id="talk-freq" min="0" max="100" value="50">
+            </div>
+            <div class="controls-group">
+                <label>Sim Speed: <span id="speed-val">1.0</span>x</label>
+                <input type="range" id="sim-speed" min="0.1" max="3" step="0.1" value="1">
+            </div>
+        </div>
+
+        <div class="panel-section" id="agent-info">
+            <h3>Selected Agent</h3>
+            <div id="agent-details">
+                <p>Click an agent in the world to see details.</p>
+            </div>
+        </div>
+
+        <div class="panel-section">
+            <h3>Event Log</h3>
+            <div id="event-log"></div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+/**
+ * AGENT TERRAIN - A 2D Side-Scrolling AI Simulation
+ */
+import { BaseAgent } from './js/agent-model.js';
+import { EventLog } from './js/event-log.js';
+import { UIState } from './js/ui-state.js';
+import { xmppClient } from './js/xmpp-client.js';
+import { MessageTypes } from './js/message-types.js';
+
+// Configuration
+const TILE_SIZE = 32;
+const GRAVITY = 0.5;
+const FRICTION = 0.8;
+const JUMP_FORCE = -10;
+const WALK_SPEED = 2;
+const PERCEPTION_RADIUS = 150;
+const INTERACTION_RANGE = 40;
+
+const COLORS = {
+    SKY: '#1a1a2e',
+    WALL: '#16213e',
+    PLATFORM: '#0f3460',
+    SPIKE: '#e94560',
+    SAFE: '#4ecca3',
+    LADDER: '#f7d794',
+    DOOR: '#ff9ff3',
+    AGENT_BODY: '#fff',
+    AGENT_EYE: '#000'
+};
+
+const AGENT_TYPES = [
+    { name: 'Claude', personality: 'Diplomatic', color: '#81ecec' },
+    { name: 'OpenAI', personality: 'Aggressive', color: '#ff7675' },
+    { name: 'Gemini', personality: 'Cautious', color: '#74b9ff' },
+    { name: 'Mistral', personality: 'Curious', color: '#55efc4' },
+    { name: 'Cohere', personality: 'Helpful', color: '#a29bfe' },
+    { name: 'Llama', personality: 'Stoic', color: '#fab1a0' },
+    { name: 'Groq', personality: 'Impulsive', color: '#ffeaa7' }
+];
+
+// Tile types
+const T = {
+    EMPTY: 0,
+    WALL: 1,
+    SPIKE: 2,
+    LADDER: 3,
+    SAFE: 4,
+    DOOR: 5,
+    PLATFORM: 6 // Jump through from below
+};
+
+// Map Design
+const MAP_DATA = [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "W..............................................................W",
+    "W..............................................................W",
+    "W..................................PPPPPP......................W",
+    "W.........SSSSSS...............................................W",
+    "W.........WWWWWW...............................................W",
+    "W............................................PPPPPP............W",
+    "W.......................PPPPP..................................W",
+    "W..............................................................W",
+    "W.........H....................................................W",
+    "W...F....H..........PPPPPP...........................F.........W",
+    "W...F....H...........................................F.........W",
+    "W..WWWWWWWWWWWW..............SSSSSS...........WWWWWWWWWWWW.....W",
+    "W.............H..............WWWWWW...........H................W",
+    "W.............H...............................H................W",
+    "W......PPPPPPP................................H.....PPPPPP.....W",
+    "W.............................................H................W",
+    "W.............................................H................W",
+    "W....................PPPPPPP..................H................W",
+    "W.............................................H................W",
+    "W..D..........................................H.............D..W",
+    "WWWWWWWWWW..S..WWWWWWWWWWWWWWWWWWWW..S..WWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+];
+
+class World {
+    constructor() {
+        this.width = MAP_DATA[0].length;
+        this.height = MAP_DATA.length;
+        this.tiles = [];
+        this.parseMap();
+    }
+
+    parseMap() {
+        for (let y = 0; y < this.height; y++) {
+            this.tiles[y] = [];
+            for (let x = 0; x < this.width; x++) {
+                const char = MAP_DATA[y][x];
+                let type = T.EMPTY;
+                if (char === 'W') type = T.WALL;
+                else if (char === 'S') type = T.SPIKE;
+                else if (char === 'H') type = T.LADDER;
+                else if (char === 'F') type = T.SAFE;
+                else if (char === 'D') type = T.DOOR;
+                else if (char === 'P') type = T.PLATFORM;
+                this.tiles[y][x] = type;
+            }
+        }
+    }
+
+    getTile(x, y) {
+        const tx = Math.floor(x / TILE_SIZE);
+        const ty = Math.floor(y / TILE_SIZE);
+        if (tx < 0 || tx >= this.width || ty < 0 || ty >= this.height) return T.WALL;
+        return this.tiles[ty][tx];
+    }
+
+    isSolid(x, y, vy = 0) {
+        const type = this.getTile(x, y);
+        if (type === T.WALL) return true;
+        if (type === T.PLATFORM) {
+            const ty = Math.floor(y / TILE_SIZE);
+            const top = ty * TILE_SIZE;
+            if (vy >= 0 && y <= top + 8) return true;
+        }
+        return false;
+    }
+
+    draw(ctx, camX) {
+        ctx.save();
+        ctx.translate(-camX, 0);
+        for (let y = 0; y < this.height; y++) {
+            for (let x = 0; x < this.width; x++) {
+                const type = this.tiles[y][x];
+                if (type === T.EMPTY) continue;
+                const xPos = x * TILE_SIZE;
+                const yPos = y * TILE_SIZE;
+                switch(type) {
+                    case T.WALL:
+                        ctx.fillStyle = COLORS.WALL;
+                        ctx.fillRect(xPos, yPos, TILE_SIZE, TILE_SIZE);
+                        ctx.strokeStyle = COLORS.PLATFORM;
+                        ctx.strokeRect(xPos, yPos, TILE_SIZE, TILE_SIZE);
+                        break;
+                    case T.PLATFORM:
+                        ctx.fillStyle = COLORS.PLATFORM;
+                        ctx.fillRect(xPos, yPos, TILE_SIZE, 8);
+                        break;
+                    case T.SPIKE:
+                        ctx.fillStyle = COLORS.SPIKE;
+                        ctx.beginPath();
+                        ctx.moveTo(xPos, yPos + TILE_SIZE);
+                        ctx.lineTo(xPos + TILE_SIZE/2, yPos);
+                        ctx.lineTo(xPos + TILE_SIZE, yPos + TILE_SIZE);
+                        ctx.fill();
+                        break;
+                    case T.LADDER:
+                        ctx.strokeStyle = COLORS.LADDER;
+                        ctx.lineWidth = 4;
+                        ctx.beginPath();
+                        ctx.moveTo(xPos + 8, yPos); ctx.lineTo(xPos + 8, yPos + TILE_SIZE);
+                        ctx.moveTo(xPos + TILE_SIZE - 8, yPos); ctx.lineTo(xPos + TILE_SIZE - 8, yPos + TILE_SIZE);
+                        for(let i=0; i<4; i++) {
+                            ctx.moveTo(xPos + 8, yPos + i*8 + 4);
+                            ctx.lineTo(xPos + TILE_SIZE - 8, yPos + i*8 + 4);
+                        }
+                        ctx.stroke();
+                        break;
+                    case T.SAFE:
+                        ctx.fillStyle = 'rgba(78, 204, 163, 0.2)';
+                        ctx.fillRect(xPos, yPos, TILE_SIZE, TILE_SIZE);
+                        ctx.strokeStyle = COLORS.SAFE;
+                        ctx.strokeRect(xPos + 4, yPos + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+                        break;
+                    case T.DOOR:
+                        ctx.fillStyle = COLORS.DOOR;
+                        ctx.fillRect(xPos + 8, yPos, TILE_SIZE - 16, TILE_SIZE);
+                        ctx.fillStyle = '#000';
+                        ctx.fillRect(xPos + 12, yPos + TILE_SIZE/2 - 2, 4, 4);
+                        break;
+                }
+            }
+        }
+        ctx.restore();
+    }
+}
+
+class PlatformerAgent extends BaseAgent {
+    constructor(id, config) {
+        super(id, config.name, config.personality);
+        this.color = config.color;
+        this.x = 100 + Math.random() * 400;
+        this.y = 100;
+        this.vx = 0;
+        this.vy = 0;
+        this.w = 20;
+        this.h = 28;
+        this.state = 'IDLE';
+        this.targetAgent = null;
+        this.actionTimer = 0;
+        this.dir = 1;
+        this.onGround = false;
+        this.onLadder = false;
+        this.animFrame = 0;
+        this.animTimer = 0;
+
+        xmppClient.connect(this.jid);
+    }
+
+    update(world, others, simConfig) {
+        if (this.health < 100 && world.getTile(this.x, this.y) === T.SAFE) {
+            this.health = Math.min(100, this.health + 0.1);
+        }
+        this.energy = Math.max(0, this.energy - 0.01);
+
+        this.actionTimer--;
+        if (this.actionTimer <= 0) {
+            this.decide(others, world, simConfig);
+        }
+
+        this.applyPhysics(world);
+        this.handleBehavior(world, simConfig, others);
+        this.x = Math.max(TILE_SIZE, Math.min(this.x, (world.width-1) * TILE_SIZE));
+        this.animTimer++;
+        if (this.animTimer > 10) {
+            this.animFrame = (this.animFrame + 1) % 4;
+            this.animTimer = 0;
+        }
+    }
+
+    decide(others, world, simConfig) {
+        const nearby = others.filter(o => o !== this && this.distTo(o) < PERCEPTION_RADIUS);
+        let aggChance = simConfig.aggression / 100;
+        if (this.trait === 'Aggressive') aggChance *= 1.5;
+        if (this.trait === 'Diplomatic') aggChance *= 0.5;
+
+        if (nearby.length > 0) {
+            const target = nearby[Math.floor(Math.random() * nearby.length)];
+            const rel = this.relationships[target.name] || 0;
+            if (this.health < 30 || (rel < -20 && this.trait === 'Cautious')) {
+                this.state = 'FLEE';
+                this.targetAgent = target;
+                this.actionTimer = 60 + Math.random() * 60;
+            } else if (rel < -10 || (Math.random() < aggChance && rel <= 0)) {
+                this.state = 'FIGHT';
+                this.targetAgent = target;
+                this.actionTimer = 100;
+            } else if (Math.random() < (simConfig.talkFreq / 100)) {
+                this.state = 'TALK';
+                this.targetAgent = target;
+                this.actionTimer = 120;
+            } else {
+                this.state = 'WANDER';
+                this.actionTimer = 100 + Math.random() * 100;
+            }
+        } else {
+            this.state = 'WANDER';
+            this.actionTimer = 200 + Math.random() * 200;
+            if (Math.random() < 0.2) this.dir *= -1;
+        }
+        this.lastAction = this.state;
+    }
+
+    handleBehavior(world, simConfig, others) {
+        const speed = WALK_SPEED * simConfig.speed;
+        switch(this.state) {
+            case 'WANDER':
+                this.vx = this.dir * speed;
+                if (this.onGround) {
+                    const nextX = this.x + this.dir * TILE_SIZE;
+                    if (world.isSolid(nextX, this.y) || !world.isSolid(nextX, this.y + TILE_SIZE)) {
+                        this.vy = JUMP_FORCE;
+                    }
+                }
+                break;
+            case 'TALK':
+                if (this.targetAgent) {
+                    const d = this.distTo(this.targetAgent);
+                    if (d > INTERACTION_RANGE) {
+                        this.moveTowards(this.targetAgent.x, speed);
+                    } else {
+                        this.vx = 0;
+                        if (this.actionTimer % 60 === 0) {
+                            this.updateRel(this.targetAgent.name, 5);
+                            if (this.actionTimer === 60) {
+                                const msg = `${this.name} talked with ${this.targetAgent.name}`;
+                                game.logger.log(msg, 'talk');
+                                this.addHistory(msg);
+                                xmppClient.sendMessage(this.targetAgent.jid, MessageTypes.CHAT, { text: 'Hello neighbor!' });
+                            }
+                        }
+                    }
+                }
+                break;
+            case 'FIGHT':
+                if (this.targetAgent) {
+                    const d = this.distTo(this.targetAgent);
+                    if (d > INTERACTION_RANGE) {
+                        this.moveTowards(this.targetAgent.x, speed * 1.2);
+                        if (this.onGround && (world.isSolid(this.x + this.dir*20, this.y) || Math.random() < 0.05)) {
+                            this.vy = JUMP_FORCE;
+                        }
+                    } else {
+                        this.vx = 0;
+                        if (this.actionTimer % 20 === 0) {
+                            this.targetAgent.health -= 5;
+                            this.updateRel(this.targetAgent.name, -10);
+                            this.targetAgent.updateRel(this.name, -15);
+                            if (this.actionTimer === 20) {
+                                const msg = `${this.name} attacked ${this.targetAgent.name}`;
+                                game.logger.log(msg, 'fight');
+                                this.addHistory(msg);
+                                xmppClient.sendMessage(this.targetAgent.jid, MessageTypes.ACTION, { action: 'attack', damage: 5 });
+                            }
+                        }
+                    }
+                }
+                break;
+            case 'FLEE':
+                if (this.targetAgent) {
+                    this.moveAway(this.targetAgent.x, speed * 1.5);
+                    if (this.onGround && Math.random() < 0.1) this.vy = JUMP_FORCE;
+                }
+                break;
+        }
+
+        if (world.getTile(this.x, this.y + this.h/2) === T.SPIKE) {
+            this.health -= 1;
+            this.vy = JUMP_FORCE * 0.8;
+            this.vx = (Math.random() - 0.5) * 10;
+        }
+
+        if (this.health <= 0) {
+            this.health = 100;
+            this.x = 100 + Math.random() * (world.width * TILE_SIZE - 200);
+            this.y = 100;
+            game.logger.log(`${this.name} was defeated and respawned`, 'run');
+        }
+    }
+
+    applyPhysics(world) {
+        this.onLadder = (world.getTile(this.x, this.y) === T.LADDER);
+        if (this.onLadder) {
+            this.vy = -1;
+        } else {
+            this.vy += GRAVITY;
+        }
+        this.x += this.vx;
+        if (world.isSolid(this.x + (this.vx > 0 ? this.w/2 : -this.w/2), this.y)) {
+            this.x -= this.vx;
+            this.vx = 0;
+            if (this.state === 'WANDER') this.dir *= -1;
+        }
+        this.y += this.vy;
+        this.onGround = false;
+        if (this.vy >= 0) {
+            if (world.isSolid(this.x, this.y + this.h/2, this.vy)) {
+                this.y = Math.floor((this.y + this.h/2) / TILE_SIZE) * TILE_SIZE - this.h/2;
+                this.vy = 0;
+                this.onGround = true;
+            }
+        } else {
+            if (world.isSolid(this.x, this.y - this.h/2)) {
+                this.y = Math.floor((this.y - this.h/2) / TILE_SIZE + 1) * TILE_SIZE + this.h/2;
+                this.vy = 0;
+            }
+        }
+        this.vx *= FRICTION;
+    }
+
+    moveTowards(tx, speed) {
+        this.dir = tx > this.x ? 1 : -1;
+        this.vx = this.dir * speed;
+    }
+
+    moveAway(tx, speed) {
+        this.dir = tx > this.x ? -1 : 1;
+        this.vx = this.dir * speed;
+    }
+
+    distTo(other) {
+        return Math.sqrt((this.x - other.x)**2 + (this.y - other.y)**2);
+    }
+
+    updateRel(name, amount) {
+        if (!this.relationships[name]) this.relationships[name] = 0;
+        this.relationships[name] = Math.max(-100, Math.min(100, this.relationships[name] + amount));
+    }
+
+    draw(ctx, camX, isSelected) {
+        ctx.save();
+        ctx.translate(this.x - camX, this.y);
+        if (isSelected) {
+            ctx.strokeStyle = '#fff';
+            ctx.setLineDash([4, 2]);
+            ctx.strokeRect(-this.w/2 - 4, -this.h/2 - 4, this.w + 8, this.h + 8);
+            ctx.setLineDash([]);
+        }
+        ctx.fillStyle = this.color;
+        ctx.fillRect(-this.w/2, -this.h/2, this.w, this.h);
+        ctx.fillStyle = COLORS.AGENT_EYE;
+        const eyeOffset = this.dir > 0 ? 4 : -8;
+        ctx.fillRect(eyeOffset, -this.h/2 + 6, 4, 4);
+        ctx.fillStyle = '#333';
+        if (this.onGround && Math.abs(this.vx) > 0.1) {
+            const footY = this.h/2 - 4;
+            if (this.animFrame % 2 === 0) ctx.fillRect(-this.w/2 + 2, footY, 6, 4);
+            else ctx.fillRect(this.w/2 - 8, footY, 6, 4);
+        } else {
+            ctx.fillRect(-this.w/2 + 2, this.h/2 - 4, 6, 4);
+            ctx.fillRect(this.w/2 - 8, this.h/2 - 4, 6, 4);
+        }
+        ctx.fillStyle = '#fff';
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(this.name, 0, -this.h/2 - 5);
+        ctx.fillStyle = '#333';
+        ctx.fillRect(-10, this.h/2 + 5, 20, 3);
+        ctx.fillStyle = this.health > 30 ? COLORS.SAFE : COLORS.SPIKE;
+        ctx.fillRect(-10, this.h/2 + 5, (this.health/100) * 20, 3);
+        ctx.restore();
+    }
+}
+
+class Simulation {
+    constructor() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.world = new World();
+        this.agents = [];
+        this.logger = new EventLog('event-log');
+        this.ui = new UIState();
+        this.camX = 0;
+        this.paused = false;
+        this.config = { agentCount: 6, aggression: 50, talkFreq: 50, speed: 1.0 };
+        this.init();
+        this.setupListeners();
+        this.loop();
+    }
+
+    init() {
+        this.agents = [];
+        for (let i = 0; i < this.config.agentCount; i++) {
+            const type = AGENT_TYPES[i % AGENT_TYPES.length];
+            this.agents.push(new PlatformerAgent(i, type));
+        }
+        this.ui.selectAgent(this.agents[0]);
+        this.logger.log("Simulation started. XMPP Mock ready.", "talk");
+    }
+
+    setupListeners() {
+        this.canvas.width = 800;
+        this.canvas.height = 600;
+        document.getElementById('play-pause').onclick = (e) => {
+            this.paused = !this.paused;
+            e.target.innerText = this.paused ? 'Resume' : 'Pause';
+        };
+        document.getElementById('reset-sim').onclick = () => this.init();
+        document.getElementById('agent-count').oninput = (e) => {
+            this.config.agentCount = parseInt(e.target.value);
+            document.getElementById('count-val').innerText = this.config.agentCount;
+        };
+        document.getElementById('aggression').oninput = (e) => {
+            this.config.aggression = parseInt(e.target.value);
+            document.getElementById('agg-val').innerText = this.config.aggression;
+        };
+        document.getElementById('talk-freq').oninput = (e) => {
+            this.config.talkFreq = parseInt(e.target.value);
+            document.getElementById('talk-val').innerText = this.config.talkFreq;
+        };
+        document.getElementById('sim-speed').oninput = (e) => {
+            this.config.speed = parseFloat(e.target.value);
+            document.getElementById('speed-val').innerText = this.config.speed.toFixed(1);
+        };
+        document.getElementById('story-btn').onclick = () => alert(this.generateStory());
+        this.canvas.onmousedown = (e) => {
+            const rect = this.canvas.getBoundingClientRect();
+            const mouseX = (e.clientX - rect.left) * (this.canvas.width / rect.width) + this.camX;
+            const mouseY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+            for (const a of this.agents) {
+                if (Math.abs(a.x - mouseX) < 20 && Math.abs(a.y - mouseY) < 30) {
+                    this.ui.selectAgent(a);
+                    break;
+                }
+            }
+        };
+
+        window.addEventListener('xmpp-message-received', (e) => {
+            const msg = e.detail;
+            this.agents.forEach(a => {
+                if (a.jid === msg.to || msg.to === 'all') {
+                    a.receiveMessage(msg);
+                }
+            });
+        });
+
+        window.addEventListener('ui-agent-action', (e) => {
+            const { agentId, action } = e.detail;
+            const agent = this.agents.find(a => a.id === agentId);
+            if (agent && action === 'talk') {
+                const target = this.agents.find(a => a !== agent);
+                if (target) {
+                    xmppClient.sendMessage(target.jid, MessageTypes.CHAT, { text: 'Manual Ping!' });
+                    this.logger.log(`UI: ${agent.name} sent XMPP ping to ${target.name}`);
+                }
+            }
+        });
+    }
+
+    generateStory() {
+        let story = "--- SIMULATION SUMMARY ---\n\n";
+        this.agents.forEach(a => {
+            story += `${a.name} (${a.trait}): Health ${Math.floor(a.health)}, Mood ${a.mood}%\n`;
+        });
+        return story;
+    }
+
+    update() {
+        if (this.paused) return;
+        this.agents.forEach(a => a.update(this.world, this.agents, this.config));
+        if (this.ui.selectedAgent) {
+            const targetX = this.ui.selectedAgent.x - this.canvas.width / 2;
+            this.camX += (targetX - this.camX) * 0.1;
+        }
+        const maxCam = this.world.width * TILE_SIZE - this.canvas.width;
+        this.camX = Math.max(0, Math.min(this.camX, maxCam));
+        if (frameCount % 30 === 0) this.ui.updateDetails();
+    }
+
+    draw() {
+        this.ctx.fillStyle = COLORS.SKY;
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        this.ctx.fillStyle = 'rgba(255,255,255,0.1)';
+        for(let i=0; i<20; i++) {
+            const x = (i * 150 - this.camX * 0.2) % 1200;
+            this.ctx.fillRect(x, i * 30, 4, 4);
+        }
+        this.world.draw(this.ctx, this.camX);
+        this.agents.forEach(a => a.draw(this.ctx, this.camX, a === this.ui.selectedAgent));
+    }
+
+    loop() {
+        this.update();
+        this.draw();
+        frameCount++;
+        requestAnimationFrame(() => this.loop());
+    }
+}
+
+let frameCount = 0;
+const game = new Simulation();
+
+</script>
+</body>
+</html>

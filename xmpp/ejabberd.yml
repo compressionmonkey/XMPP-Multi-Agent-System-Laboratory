@@ -1,0 +1,16 @@
+### ejabberd Configuration Placeholder
+# This file will contain the configuration for the ejabberd XMPP server.
+# It should be configured to allow WebSocket/BOSH connections from the frontend.
+
+# Example snippet:
+# listen:
+#   -
+#     port: 5280
+#     module: ejabberd_http
+#     request_handlers:
+#       "/ws": ejabberd_http_ws
+#       "/bosh": mod_http_bind
+
+# auth_method: internal
+# hosts:
+#   - "localhost"
