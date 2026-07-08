@@ -98,6 +98,7 @@
         .log-talk { border-color: #4ecca3; }
         .log-fight { border-color: #e94560; }
         .log-run { border-color: #f7d794; }
+        .log-action { border-color: #ff9ff3; }
 
         .stat-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
         .stat-val { color: var(--accent-color); }
@@ -400,6 +401,15 @@ class PlatformerAgent extends BaseAgent {
     }
 
     update(world, others, simConfig) {
+        // Sync stats if we receive them from server (if this was connected to server/simulation.py)
+        // But this is currently a standalone mock. Let's keep the logic consistent with requirements.
+        
+        // Passive regen handled by server now, but for this mock:
+        // Every 5 seconds (roughly 300 frames at 60fps), +3 health
+        if (frameCount % 300 === 0) {
+            this.health = Math.min(100, this.health + 3);
+        }
+
         if (this.health < 100 && world.getTile(this.x, this.y) === T.SAFE) {
             this.health = Math.min(100, this.health + 0.1);
         }
@@ -607,9 +617,13 @@ class PlatformerAgent extends BaseAgent {
         ctx.textAlign = 'center';
         ctx.fillText(this.name, 0, -this.h/2 - 5);
         ctx.fillStyle = '#333';
-        ctx.fillRect(-10, this.h/2 + 5, 20, 3);
+        ctx.fillRect(-10, this.h/2 + 5, 20, 6);
+        // Health bar
         ctx.fillStyle = this.health > 30 ? COLORS.SAFE : COLORS.SPIKE;
         ctx.fillRect(-10, this.h/2 + 5, (this.health/100) * 20, 3);
+        // Energy bar
+        ctx.fillStyle = '#44f';
+        ctx.fillRect(-10, this.h/2 + 8, (this.energy/100) * 20, 3);
         ctx.restore();
     }
 }
@@ -685,6 +699,32 @@ class Simulation {
                 }
             });
         });
+
+        // Add WebSocket listener for world.tick and agent.action
+        const ws = new WebSocket('ws://localhost:8000/ws');
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            if (data.type === 'world.tick') {
+                const agentsData = data.payload.agents;
+                agentsData.forEach(ad => {
+                    const agent = this.agents.find(a => a.id === ad.id);
+                    if (agent) {
+                        agent.health = ad.health;
+                        agent.energy = ad.energy;
+                        // ad.x and ad.y could be synced too, but this simulation has its own physics
+                    }
+                });
+            } else if (data.type === 'agent.action') {
+                const agent = this.agents.find(a => a.id == data.from);
+                const action = data.payload.action;
+                const result = data.payload.result || "";
+                if (agent) {
+                    const msg = `Agent ${agent.name} performs: ${action} (${result})`;
+                    this.logger.log(msg, 'action');
+                    agent.addHistory(msg);
+                }
+            }
+        };
 
         window.addEventListener('ui-agent-action', (e) => {
             const { agentId, action } = e.detail;

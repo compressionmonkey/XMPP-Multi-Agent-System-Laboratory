@@ -46,7 +46,7 @@ class EventBus:
             return
             
         disconnected = []
-        for ws in self.subscribers:
+        for ws in list(self.subscribers):
             try:
                 await ws.send_text(json.dumps(message))
             except Exception:

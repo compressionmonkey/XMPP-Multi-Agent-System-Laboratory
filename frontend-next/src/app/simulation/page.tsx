@@ -65,12 +65,40 @@ export default function SimulationPage() {
           </div>
         </div>
         
-        <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4 h-48 overflow-y-auto">
+        <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4 h-64 overflow-y-auto">
           <h2 className="text-amber-500 font-bold mb-2 uppercase text-sm border-b border-zinc-800 pb-1">Agents</h2>
           {agents.map(agent => (
-            <div key={agent.id} className="text-xs mb-1 flex justify-between text-white">
-              <span>{agent.name}</span>
-              <span className="text-zinc-500">{Math.floor(agent.x)}, {Math.floor(agent.y)}</span>
+            <div key={agent.id} className="text-xs mb-3 text-white border-b border-zinc-800/50 pb-2 last:border-0">
+              <div className="flex justify-between mb-1">
+                <span className="font-bold">{agent.name}</span>
+                <span className="text-zinc-500">{Math.floor(agent.x)}, {Math.floor(agent.y)}</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 mt-1">
+                <div className="flex flex-col">
+                  <div className="flex justify-between text-[10px] mb-0.5">
+                    <span>Life</span>
+                    <span>{agent.health}%</span>
+                  </div>
+                  <div className="w-full bg-zinc-800 h-1 rounded-full overflow-hidden">
+                    <div 
+                      className="bg-emerald-500 h-full transition-all duration-300" 
+                      style={{ width: `${agent.health}%` }}
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-col">
+                  <div className="flex justify-between text-[10px] mb-0.5">
+                    <span>Energy</span>
+                    <span>{agent.energy}%</span>
+                  </div>
+                  <div className="w-full bg-zinc-800 h-1 rounded-full overflow-hidden">
+                    <div 
+                      className="bg-blue-500 h-full transition-all duration-300" 
+                      style={{ width: `${agent.energy}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           ))}
         </div>

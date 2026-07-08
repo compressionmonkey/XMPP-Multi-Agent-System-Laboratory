@@ -8,6 +8,7 @@ export interface Agent {
   x: number;
   y: number;
   health: number;
+  energy: number;
   trait: string;
   mood: number;
 }

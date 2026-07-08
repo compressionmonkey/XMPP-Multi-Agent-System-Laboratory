@@ -36,6 +36,15 @@ export default function PlatformerPage() {
       ctx.fillStyle = 'white';
       ctx.font = '10px Courier New';
       ctx.fillText(agent.name, drawX - 20, drawY - 25);
+
+      // Health bar
+      ctx.fillStyle = '#333';
+      ctx.fillRect(drawX - 15, drawY + 25, 30, 4);
+      ctx.fillStyle = '#4ecca3';
+      ctx.fillRect(drawX - 15, drawY + 25, (agent.health / 100) * 30, 2);
+      // Energy bar
+      ctx.fillStyle = '#44f';
+      ctx.fillRect(drawX - 15, drawY + 27, (agent.energy / 100) * 30, 2);
     });
 
     // Atmospheric effects

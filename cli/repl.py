@@ -7,6 +7,7 @@ import threading
 import websockets
 from websockets.protocol import State
 import requests
+import random
 
 # Add parent directory to path to allow importing from shared
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -22,6 +23,8 @@ class REPL:
         self.event_queue = asyncio.Queue()
         self.loop = None
         self.ws = None
+        self.auto_mode = False
+        self.auto_task = None
         
         self.commands = {
             "/help": self.cmd_help,
@@ -29,6 +32,7 @@ class REPL:
             "/select": self.cmd_select,
             "/chat": self.cmd_chat,
             "/action": self.cmd_action,
+            "/self-auto": self.cmd_self_auto,
             "/watch": self.cmd_watch,
             "/status": self.cmd_status,
             "/clear": self.cmd_clear,
@@ -101,6 +105,7 @@ class REPL:
         print("  /select <agent_id/name> - Set the current active agent")
         print("  /chat <to> <message>   - Send a message from selected agent")
         print("  /action <act>          - Trigger an action for selected agent")
+        print("  /self-auto             - Toggle autonomous mode for selected agent")
         print("  /watch                 - Stream live events from the server")
         print("  /status                - Check server connection status")
         print("  /clear                 - Clear the terminal screen")
@@ -119,11 +124,12 @@ class REPL:
             print("No agents found or server unreachable.")
             return
         
-        print(f"\n{'ID':<5} {'Name':<12} {'Trait':<12} {'Mood':<8} {'Health':<8}")
-        print("-" * 55)
+        print(f"\n{'ID':<5} {'Name':<12} {'Trait':<12} {'Mood':<8} {'Health':<8} {'Energy':<8}")
+        print("-" * 65)
         for a in agents:
             health = f"{a.get('health', 0)}%"
-            row = f"{a.get('id'):<5} {a.get('name'):<12} {a.get('trait'):<12} {a.get('mood'):<8} {health:<8}"
+            energy = f"{a.get('energy', 0)}%"
+            row = f"{a.get('id'):<5} {a.get('name'):<12} {a.get('trait'):<12} {a.get('mood'):<8} {health:<8} {energy:<8}"
             if str(a.get('id')) == str(self.selected_agent_id):
                 print("\033[92m" + row + " (selected)\033[0m")
             else:
@@ -175,16 +181,75 @@ class REPL:
             print("\033[91mError: No agent selected. Use /select first.\033[0m")
             return
         if len(args) < 1:
-            print("Usage: /action <action>")
+            print("Usage: /action <action> [target_id]")
             return
 
-        action = " ".join(args)
+        action_type = args[0].lower()
+        full_action = " ".join(args)
+        
         payload = {
             "type": "agent.action",
-            "payload": {"agent_id": self.selected_agent_id, "action": action}
+            "payload": {
+                "agent_id": self.selected_agent_id,
+                "action": full_action
+            }
         }
+        
         asyncio.run_coroutine_threadsafe(self.ws.send(json.dumps(payload)), self.loop)
-        print(f"\033[90m[Action] Agent {self.selected_agent_id} performs: {action}\033[0m")
+        print(f"\033[90m[Action] Agent {self.selected_agent_id} performs: {full_action}\033[0m")
+
+    def cmd_self_auto(self, args):
+        if not self.selected_agent_id:
+            print("\033[91mError: No agent selected. Use /select first.\033[0m")
+            return
+        
+        self.auto_mode = not self.auto_mode
+        status = "\033[92mENABLED\033[0m" if self.auto_mode else "\033[91mDISABLED\033[0m"
+        print(f"Autonomous mode for Agent {self.selected_agent_id} ({self.selected_agent}): {status}")
+        
+        if self.auto_mode:
+            # Start the auto-loop in the background thread's loop
+            self.auto_task = asyncio.run_coroutine_threadsafe(self.auto_logic_loop(), self.loop)
+        else:
+            if self.auto_task:
+                self.auto_task.cancel()
+                self.auto_task = None
+
+    async def auto_logic_loop(self):
+        actions = ["be friends", "fight", "do not react"]
+        while self.auto_mode:
+            try:
+                await asyncio.sleep(3)
+                if not self.auto_mode: break
+                
+                action = random.choice(actions)
+                target_id = None
+                
+                if action == "fight":
+                    # Pick a random other agent
+                    other_agents = [a for a in self.agents_data if a.get("id") != self.selected_agent_id]
+                    if other_agents:
+                        target = random.choice(other_agents)
+                        target_id = target.get("id")
+                        action = f"fight {target_id}"
+                    else:
+                        action = "do not react"
+                
+                payload = {
+                    "type": "agent.action",
+                    "payload": {
+                        "agent_id": self.selected_agent_id,
+                        "action": action
+                    }
+                }
+                
+                if self.ws and self.ws.state == State.OPEN:
+                    await self.ws.send(json.dumps(payload))
+                    # We can't easily print to the main REPL prompt here without messing up formatting,
+                    # but we can send it. The event log/watch will show it.
+            except Exception as e:
+                print(f"Auto-mode error: {e}")
+                break
 
     def cmd_watch(self, args):
         print("\033[94mWatching events... (Press Ctrl+C to stop)\033[0m")
@@ -217,6 +282,21 @@ class REPL:
         color = "\033[92m" if status == "CONNECTED" else "\033[91m"
         print(f"Server Status: {color}{status}\033[0m")
         print(f"Endpoint: {self.ws_url}")
+        
+        if self.selected_agent_id:
+            # Find selected agent in data
+            agent = next((a for a in self.agents_data if str(a.get('id')) == str(self.selected_agent_id)), None)
+            if agent:
+                print(f"\n--- Selected Agent: {agent.get('name')} (ID: {agent.get('id')}) ---")
+                print(f"Health: {agent.get('health', 0)}%")
+                print(f"Energy: {agent.get('energy', 0)}%")
+                print(f"Trait:  {agent.get('trait')}")
+                print(f"Mood:   {agent.get('mood')}")
+                print(f"Pos:    ({agent.get('x'):.1f}, {agent.get('y'):.1f})")
+                auto_status = "ENABLED" if self.auto_mode else "DISABLED"
+                print(f"Auto:   {auto_status}")
+        else:
+            print("\nNo agent selected. Use /agents to see all agent stats.")
 
     def cmd_clear(self, args):
         os.system('cls' if os.name == 'nt' else 'clear')

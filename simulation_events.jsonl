@@ -4,3 +4,176 @@
 {"timestamp": "2026-07-08T13:00:29.203365", "type": "chat", "from": "Alice", "to": "Bob", "payload": {"text": "Persistence test"}}
 {"timestamp": "2026-07-08T13:04:11.695406", "type": "chat", "from": "Alice", "to": "charlie", "payload": {"text": "yo"}}
 {"timestamp": "2026-07-08T13:05:58.020052", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "help"}}
+{"timestamp": "2026-07-08T13:29:12.687228", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:29:12.747217", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:29:12.858170", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:32:07.217571", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "fight 3", "target_id": 3, "result": "damaged agent 3"}}
+{"timestamp": "2026-07-08T13:32:14.240892", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "fight 3", "target_id": 3, "result": "damaged agent 3"}}
+{"timestamp": "2026-07-08T13:32:18.257476", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:32:24.250415", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:32:27.273029", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "fight 3", "target_id": 3, "result": "damaged agent 3"}}
+{"timestamp": "2026-07-08T13:32:33.278127", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:32:37.300688", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "fight 3", "target_id": 3, "result": "damaged agent 3"}}
+{"timestamp": "2026-07-08T13:32:41.298498", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:32:47.315738", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "fight 1", "target_id": 1, "result": "damaged agent 1"}}
+{"timestamp": "2026-07-08T13:32:53.308404", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:32:56.336308", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:32:59.333326", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:33:03.352821", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:33:10.365917", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "fight 1", "target_id": 1, "result": "damaged agent 1"}}
+{"timestamp": "2026-07-08T13:33:14.349611", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:33:20.348062", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "fight 1", "target_id": 1, "result": "damaged agent 1"}}
+{"timestamp": "2026-07-08T13:33:25.365397", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:33:28.368238", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "fight 1", "target_id": 1, "result": "damaged agent 1"}}
+{"timestamp": "2026-07-08T13:33:31.380560", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:33:34.381232", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:33:38.392525", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "fight 3", "target_id": 3, "result": "damaged agent 3"}}
+{"timestamp": "2026-07-08T13:33:44.379841", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "fight 3", "target_id": 3, "result": "damaged agent 3"}}
+{"timestamp": "2026-07-08T13:33:51.370907", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "fight 3", "target_id": 3, "result": "damaged agent 3"}}
+{"timestamp": "2026-07-08T13:33:57.386635", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:34:01.401314", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "fight 1", "target_id": 1, "result": "damaged agent 1"}}
+{"timestamp": "2026-07-08T13:34:06.417321", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:34:10.443567", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "fight 1", "target_id": 1, "result": "damaged agent 1"}}
+{"timestamp": "2026-07-08T13:34:13.459908", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:34:19.466130", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:34:22.478982", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:34:27.506916", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "be friends"}}
+{"timestamp": "2026-07-08T13:34:31.516066", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "fight 3"}}
+{"timestamp": "2026-07-08T13:34:34.527099", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:34:39.545865", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "be friends"}}
+{"timestamp": "2026-07-08T13:34:46.569149", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:34:50.580851", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "be friends"}}
+{"timestamp": "2026-07-08T13:34:56.601560", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "fight 3"}}
+{"timestamp": "2026-07-08T13:35:02.602921", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "be friends"}}
+{"timestamp": "2026-07-08T13:35:07.594059", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "be friends"}}
+{"timestamp": "2026-07-08T13:35:10.609372", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:35:39.026642", "type": "agent.action", "from": "2", "to": "world", "payload": {"action": "be friends"}}
+{"timestamp": "2026-07-08T13:35:51.816897", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:35:57.837957", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:36:03.841100", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:36:06.841679", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:36:10.858871", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:36:15.882558", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 3", "target_id": 3, "result": "damaged agent 3"}}
+{"timestamp": "2026-07-08T13:36:19.887486", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:36:24.893800", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:36:29.899699", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:36:36.888817", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:36:42.879702", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:36:46.901617", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:36:51.908688", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:36:54.909443", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:37:00.921051", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:37:03.931965", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:37:07.958282", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:37:12.963230", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:37:16.964804", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:37:22.990089", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:37:28.989524", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:37:32.008653", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:37:37.011501", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:37:42.019778", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 3", "target_id": 3, "result": "damaged agent 3"}}
+{"timestamp": "2026-07-08T13:37:46.011571", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:37:49.026067", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 3", "target_id": 3, "result": "damaged agent 3"}}
+{"timestamp": "2026-07-08T13:37:51.998434", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:37:55.015403", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:37:58.021787", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:38:01.002090", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:38:07.025783", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:38:11.011414", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:38:15.023996", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:38:20.020545", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends"}}
+{"timestamp": "2026-07-08T13:38:27.017624", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends"}}
+{"timestamp": "2026-07-08T13:38:31.036440", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 3"}}
+{"timestamp": "2026-07-08T13:38:34.031234", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 3"}}
+{"timestamp": "2026-07-08T13:38:37.034929", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2"}}
+{"timestamp": "2026-07-08T13:38:44.027938", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2"}}
+{"timestamp": "2026-07-08T13:38:49.053895", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:38:52.058108", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2"}}
+{"timestamp": "2026-07-08T13:38:59.060279", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 3"}}
+{"timestamp": "2026-07-08T13:39:06.068953", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:39:09.081414", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends"}}
+{"timestamp": "2026-07-08T13:39:15.100820", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends"}}
+{"timestamp": "2026-07-08T13:39:21.116534", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 3"}}
+{"timestamp": "2026-07-08T13:39:26.104626", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:39:33.112062", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2"}}
+{"timestamp": "2026-07-08T13:39:37.121342", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2"}}
+{"timestamp": "2026-07-08T13:39:44.136923", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:39:49.142787", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends"}}
+{"timestamp": "2026-07-08T13:39:53.154007", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 3"}}
+{"timestamp": "2026-07-08T13:39:59.156214", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 3"}}
+{"timestamp": "2026-07-08T13:40:06.180992", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends"}}
+{"timestamp": "2026-07-08T13:40:12.187709", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 3"}}
+{"timestamp": "2026-07-08T13:40:17.207960", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends"}}
+{"timestamp": "2026-07-08T13:40:24.206106", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends"}}
+{"timestamp": "2026-07-08T13:40:31.226715", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2"}}
+{"timestamp": "2026-07-08T13:40:37.222143", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:40:44.092864", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:40:48.106098", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:40:52.126103", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:40:56.144762", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:41:02.141528", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "fight 1", "target_id": 1, "result": "damaged agent 1"}}
+{"timestamp": "2026-07-08T13:41:07.160001", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:41:13.171625", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:41:17.166465", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:41:24.177766", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "fight 1", "target_id": 1, "result": "damaged agent 1"}}
+{"timestamp": "2026-07-08T13:41:29.185818", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:41:36.204129", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:41:40.218656", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:41:43.241568", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:41:46.229740", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:41:50.241506", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:41:53.234147", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:41:58.229583", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:42:03.256567", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:42:07.254094", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:42:14.266472", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:42:20.266508", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:42:24.246380", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:42:30.258877", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:42:34.256189", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:42:37.259269", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:42:40.252541", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:42:43.256398", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:42:50.268859", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:42:54.272479", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:42:59.264383", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:43:03.255645", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "fight 1", "target_id": 1, "result": "damaged agent 1"}}
+{"timestamp": "2026-07-08T13:43:07.266686", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "fight 1", "target_id": 1, "result": "damaged agent 1"}}
+{"timestamp": "2026-07-08T13:43:14.263079", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:43:21.275909", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "fight 1", "target_id": 1, "result": "damaged agent 1"}}
+{"timestamp": "2026-07-08T13:43:25.293366", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "do not react", "result": "no effect"}}
+{"timestamp": "2026-07-08T13:43:28.296646", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "fight 1"}}
+{"timestamp": "2026-07-08T13:43:31.294491", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "fight 1"}}
+{"timestamp": "2026-07-08T13:43:34.309151", "type": "agent.action", "from": "3", "to": "world", "payload": {"action": "be friends"}}
+{"timestamp": "2026-07-08T13:45:23.135926", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 3", "target_id": 3, "result": "damaged agent 3"}}
+{"timestamp": "2026-07-08T13:45:26.147406", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "regained energy"}}
+{"timestamp": "2026-07-08T13:45:29.152544", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:45:32.170916", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:45:35.193433", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "regained energy"}}
+{"timestamp": "2026-07-08T13:45:38.200963", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "regained energy"}}
+{"timestamp": "2026-07-08T13:45:41.220994", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "regained energy"}}
+{"timestamp": "2026-07-08T13:45:44.230824", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:45:47.246185", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:45:50.255007", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:45:53.259456", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 3", "target_id": 3, "result": "damaged agent 3"}}
+{"timestamp": "2026-07-08T13:45:56.270336", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "regained energy"}}
+{"timestamp": "2026-07-08T13:45:59.270169", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:46:02.271794", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:46:05.275850", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:46:08.303837", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:46:11.313056", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:46:14.335036", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "regained energy"}}
+{"timestamp": "2026-07-08T13:46:17.344012", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "regained energy"}}
+{"timestamp": "2026-07-08T13:46:20.365770", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:46:23.381657", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:46:26.374220", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:46:29.377716", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:46:32.382352", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "regained energy"}}
+{"timestamp": "2026-07-08T13:46:35.376081", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:46:38.397707", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:46:41.390878", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:46:44.391751", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
+{"timestamp": "2026-07-08T13:46:47.389748", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:46:50.391001", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "do not react", "result": "regained energy"}}
+{"timestamp": "2026-07-08T13:46:53.376998", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "be friends", "result": "increased life"}}
+{"timestamp": "2026-07-08T13:46:56.395298", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "fight 2", "target_id": 2, "result": "damaged agent 2"}}
