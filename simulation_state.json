@@ -1,0 +1,39 @@
+{
+  "agents": [
+    {
+      "id": 0,
+      "name": "Claude",
+      "trait": "Diplomatic",
+      "health": 100,
+      "energy": 85,
+      "mood": "Neutral",
+      "lastAction": "Wandering",
+      "jid": "claude_0@xmpp-sim.local"
+    },
+    {
+      "id": 1,
+      "name": "Llama",
+      "trait": "Aggressive",
+      "health": 90,
+      "energy": 60,
+      "mood": "Annoyed",
+      "lastAction": "Scouting",
+      "jid": "llama_1@xmpp-sim.local"
+    },
+    {
+      "id": 2,
+      "name": "Mistral",
+      "trait": "Curious",
+      "health": 100,
+      "energy": 95,
+      "mood": "Excited",
+      "lastAction": "Observing",
+      "jid": "mistral_2@xmpp-sim.local"
+    }
+  ],
+  "world": {
+    "time": "High Sun",
+    "cycle": 45
+  },
+  "last_updated": "2026-07-08T12:10:00"
+}

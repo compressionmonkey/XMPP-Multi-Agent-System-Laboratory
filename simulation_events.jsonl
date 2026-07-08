@@ -1,0 +1,6 @@
+{"timestamp": "2026-07-08T12:10:29.366167", "type": "chat", "from": "Llama", "to": "Hello", "payload": {"text": "from the CLI"}}
+{"timestamp": "2026-07-08T12:10:29.367163", "type": "action", "from": "Claude", "to": "world", "payload": {"action": "Scout"}}
+{"timestamp": "2026-07-08T12:18:10.193687", "type": "action", "from": "Claude", "to": "world", "payload": {"action": "walk"}}
+{"timestamp": "2026-07-08T13:00:29.203365", "type": "chat", "from": "Alice", "to": "Bob", "payload": {"text": "Persistence test"}}
+{"timestamp": "2026-07-08T13:04:11.695406", "type": "chat", "from": "Alice", "to": "charlie", "payload": {"text": "yo"}}
+{"timestamp": "2026-07-08T13:05:58.020052", "type": "agent.action", "from": "1", "to": "world", "payload": {"action": "help"}}

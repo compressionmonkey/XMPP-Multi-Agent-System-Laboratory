@@ -1,23 +1,45 @@
-# Multi-Agent Simulation Lab
+# Multi-Agent Simulation Lab (Hybrid)
 
-A foundation for XMPP-backed multi-agent simulations. This project provides a frontend visualization layer and a framework for agent communication.
+A server-backed multi-agent simulation system with real-time synchronization across Browser and CLI views.
 
 ## Quick Start
-1.  Open `frontend/simulation.html` or `frontend/platformer-agents.html` in a modern web browser.
-2.  Observe agents interacting in the sandbox.
-3.  Use the "Send Mock Message" button on a selected agent to simulate XMPP communication.
+
+### 1. Start the Backend Server
+```bash
+# Install dependencies
+pip install fastapi uvicorn websockets requests
+
+# Start the server
+python -m server.app
+```
+
+### 2. Start the Frontend
+```bash
+cd frontend-next
+npm install
+npm run dev
+```
+Visit `http://localhost:3000` to switch between `/simulation` and `/platformer`.
+
+### 3. Start the CLI REPL
+```bash
+python cli/repl.py
+```
+Use `/help` to see available commands for real-time control.
 
 ## Project Structure
-- `frontend/`: HTML and JS modules for the visual simulation.
-- `agents/`: Backend agent logic (SPADE/Python placeholders).
-- `xmpp/`: XMPP server configuration (ejabberd placeholders).
-- `docs/`: Detailed architecture and design documentation.
-- `scenarios/`: Configuration files for different simulation runs.
+- `server/`: Python FastAPI backend (Simulation Engine + WebSocket Hub).
+- `frontend-next/`: Next.js web interface with shared WebSocket state.
+- `cli/`: Python REPL for terminal-based operator control.
+- `shared/`: Shared models and communication logic.
+- `docs/`: Detailed [architecture](docs/architecture.md) documentation.
 
 ## Key Features
-- **Dual Views**: Top-down sandbox and side-scrolling platformer.
-- **XMPP Ready**: Frontend logic is structured to easily swap mock communication with real XMPP.
-- **Agent Models**: Extensible agent classes with traits, moods, and relationship tracking.
+- **Dual Views**: Top-down sandbox and side-scrolling platformer, both synced to the same live world.
+- **Real-time Sync**: WebSockets ensure that actions in the CLI reflect instantly in the browser views.
+- **Shared Backend**: A single source of truth for agent positions, health, and events.
+- **Operator Console**: A powerful CLI to inspect agents, watch events, and trigger manual actions.
 
-## Architecture
-See [docs/architecture.md](docs/architecture.md) for a detailed breakdown of how the frontend, XMPP server, and backend agents work together.
+## Documentation
+- [Architecture Overview](docs/architecture.md)
+- [Evolution Plan](PLAN.md)
